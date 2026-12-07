@@ -15,6 +15,7 @@
     "generate-docs": "node scripts/generate-docs.mjs"
   },
   "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "^11.9.3",
     "@types/mdast": "^4.0.4",
     "fumadocs-core": "16.18.0",
     "fumadocs-mdx": "15.5.0",
