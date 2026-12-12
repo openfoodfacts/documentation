@@ -189,6 +189,8 @@ jobs:
           # The Fumadoc .md to .mdx transpiler add titles but without adding a language
           # which then makes Shiki fail, so we remove the title when there isn't a language
           find content/docs -name "*.mdx" -exec sed -i 's/^``` \+\(\w\+=.\+\)$/```text \1/' {} \;
+          # A backtick in a fence title (copied from a heading) breaks the fence and the MDX build
+          find content/docs -name "*.mdx" -exec sed -i -E ':a;s/^(```\w* +title=[^`]*)`/\1/;ta' {} \;
           echo "Code block titles fixed"
 
       - name: Copy documentation assets
