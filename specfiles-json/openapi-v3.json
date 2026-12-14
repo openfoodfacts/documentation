@@ -21,7 +21,7 @@
       "description": "prod"
     },
     {
-      "description": "dev",
+      "description": "dev (staging, needs basic auth off:off)",
       "url": "https://world.openfoodfacts.net"
     }
   ],
@@ -125,6 +125,16 @@
             }
           },
           {
+            "name": "activate_knowledge_panels_ingredients_nutrition_first",
+            "in": "query",
+            "description": "If true, the root knowledge panel starts with an ingredients card and a nutrition card, followed by collapsed health and environment cards with a one-line summary, the product information card, and a collapsed report a problem card. The ingredients and nutrition cards are part of the health card: knowledge_panels_included and knowledge_panels_excluded select them with health_card",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          {
             "name": "activate_knowledge_panel_physical_activities",
             "in": "query",
             "description": "If true, knowledge panels will include the physical activities panel",
@@ -138,6 +148,16 @@
             "name": "activate_knowledge_panel_product_history",
             "in": "query",
             "description": "If true, and if the user is logged in, knowledge panels will include the product_history panel (a table of the changes history of the product, in the contribution card)",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "example": true
+            }
+          },
+          {
+            "name": "activate_knowledge_panel_product_information",
+            "in": "query",
+            "description": "If true, the product_card panel also lists the storage conditions and customer service of the product when filled, and a sources_manufacturer panel is returned for products of a producer organization",
             "required": false,
             "schema": {
               "type": "boolean",
@@ -1023,7 +1043,7 @@
                                   "properties": {
                                     "tags_sources": {
                                       "type": "object",
-                                      "description": "All the relevant data on the sources of the different tags of the product.\nThe data is sorted by the sources from which the tags are obtained, e.g. packaging, producer, predicted.\nThe current sources are:\n  - packaging: what is written on the packaging of the product\n  - manufacturer: information that was sent directly from the manufacturer to Open Food Facts, through our producers platform\n  - ingredients: information that is derived from the ingredients list (e.g. allergens and traces)\n  - database-* (e.g. database-usda): information from another open database\n  - label-* (e.g. label-non-gmo-project): information from a label organization (e.g. some labels send us lists of products that have the label)\nNew sources may be added at anytime, so we are using patternProperties to make sure parsing does not break if a new source is encountered.\n",
+                                      "description": "All the relevant data on the sources of the different tags of the product.\nThe data is sorted by the sources from which the tags are obtained, e.g. packaging, producer, predicted.\nThe current sources are:\n  - packaging: what is written on the packaging of the product\n  - manufacturer: information that was sent directly from the manufacturer to Open Food Facts, through our producers platform\n  - ingredients: information that is derived from the ingredients list (e.g. allergens and traces)\n  - database-* (e.g. database-usda): information from another open database\n  - label-* (e.g. label-non-gmo-project): information from a label organization (e.g. some labels send us lists of products that have the label)\n  - rules: tags inferred by Open Food Facts rules (rules/ directory of the openfoodfacts-server repository) from other data of the product\n    (e.g. en:caffeinated-colas for a product in en:colas that is not caffeine-free). This source is computed on every product update:\n    it cannot be written by clients, and it is removed when no rule applies anymore. It has an extra \"rules\" property with the ids of\n    the rules that added each tag.\n  - predictions: tags predicted by bots (e.g. categories checked by a language model), written through the API by the users listed in $options{users_tags_sources}\nNew sources may be added at anytime, so we are using patternProperties to make sure parsing does not break if a new source is encountered.\n",
                                       "patternProperties": {
                                         "^[a-z]+(_-[a-z]+)*$": {
                                           "type": "object",
@@ -1046,6 +1066,21 @@
                                                   "example": [
                                                     "en:organic"
                                                   ]
+                                                },
+                                                "rules": {
+                                                  "type": "object",
+                                                  "description": "Only for the \"rules\" source: for each tag added by rules, the ids of the rules that added it.\nThe rules are defined in the rules/ directory of the openfoodfacts-server repository.\n",
+                                                  "additionalProperties": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "string"
+                                                    }
+                                                  },
+                                                  "example": {
+                                                    "en:caffeinated-colas": [
+                                                      "colas-caffeinated"
+                                                    ]
+                                                  }
                                                 }
                                               }
                                             }
@@ -2611,6 +2646,22 @@
                                         "items": {
                                           "$ref": "#/paths/~1api~1v3~1product~1%7Bcode%7D/get/responses/200/content/application~1json/schema/allOf/1/properties/product/allOf/5/properties/ingredients/items"
                                         }
+                                      },
+                                      "fat_percent": {
+                                        "type": "number",
+                                        "description": "Fat content of the ingredient in percent, as stated in the ingredients list,\ne.g. 3.5 for \"milk (3.5% fat)\", \"Vollmilch 3,5 % Fett\" or \"lait à 3,5 % de matières grasses\".\n"
+                                      },
+                                      "fat_percent_min": {
+                                        "type": "number",
+                                        "description": "Minimum fat content of the ingredient in percent, for a range (\"82.5-85% fat\")\nor a minimum (\"min. 3.2% fat\"). Set instead of fat_percent.\n"
+                                      },
+                                      "fat_percent_max": {
+                                        "type": "number",
+                                        "description": "Maximum fat content of the ingredient in percent, for a range (\"82.5-85% fat\").\nSet instead of fat_percent.\n"
+                                      },
+                                      "fat_in_dry_matter_percent": {
+                                        "type": "number",
+                                        "description": "Fat content in dry matter of the ingredient (mostly cheeses) in percent,\ne.g. 45 for \"45% Fett i. Tr.\", \"45% de MG sur extrait sec\" or \"Gouda 48+\".\nAlso exists with _min and _max suffixes, like fat_percent.\n"
                                       },
                                       "percent": {
                                         "type": "integer",
@@ -12485,7 +12536,7 @@
                         "description": "Base64 encoded image data (supported formats: JPEG, PNG, GIF, HEIC)"
                       },
                       "selected": {
-                        "description": "Optional instructions to select (and possibly crop) the uploaded image for specific information (e.g. front, ingredients, nutrition, packaging) for specific languages.\n",
+                        "description": "Optional instructions to select (and possibly crop) the uploaded image for specific information (e.g. front, ingredients, nutrition, packaging) for specific languages.\nNote: `null` values at the language level are not accepted on this endpoint; to unselect an image, use `PATCH /api/v3/product/{code}`.\n",
                         "type": "object",
                         "title": "Selected images",
                         "properties": {
@@ -14962,6 +15013,16 @@
           }
         },
         {
+          "name": "activate_knowledge_panel_nova_unknown",
+          "in": "query",
+          "description": "If true, the knowledge panels of the unknown NOVA group will include a panel explaining why the NOVA group of some products is unknown",
+          "required": false,
+          "schema": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        {
           "schema": {
             "type": "string",
             "example": "categories"
@@ -15699,7 +15760,7 @@
           }
         },
         "operationId": "get-api-v3-tag-tagtype-tag_or_tagid",
-        "description": "Return knowledge panels for a tag.\n\nCurrently the knowledge panels returned are:\n\nCategories:\n- Packaging stats for a category\n- Related categories (on request): parent categories, and direct subcategories with their number of products"
+        "description": "Return knowledge panels for a tag.\n\nCurrently the knowledge panels returned are:\n\nCategories:\n- Packaging stats for a category\n- Related categories (on request): parent categories, and direct subcategories with their number of products\n\nNOVA groups:\n- Unknown NOVA group (on request): why the NOVA group of some products is unknown\n\nPackager codes:\n- Packager name and address, with a link to its location on OpenStreetMap\n\nAdditives:\n- Additive facts: description, functions and their purpose, vegan and vegetarian status, and a link to its EFSA evaluation"
       }
     },
     "/api/v3/product_revert": {
@@ -16047,6 +16108,18 @@
         ],
         "summary": "List external knowledge panel sources (JSON)",
         "description": "Returns the ordered list of external knowledge panel sources configured on the server.\n\nProviders can use the `knowledge_panel_url` field to point to their own API.\nThe URL may contain **template variables** that the frontend will expand before calling:\n\n- `$code` → product barcode\n- `$lc`   → UI language (2 letters)\n- `$cc`   → user/device country (2 letters)\n\nExample:\n`https://provider.example.com/off/v1/knowledge-panel/$code?lang=$lc&country=$cc`\n\nThe frontend percent-encodes the variable values when substituting them into the URL.\n",
+        "parameters": [
+          {
+            "name": "lc",
+            "in": "query",
+            "description": "2 letter code of the language of the user.\nUsed for localizing some fields in returned values (e.g. knowledge panels).\nIf not passed, the language may be inferred by the domain name prefix.\n",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "fr"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -16374,6 +16447,11 @@
                                 "description": "Machine id of the section this panel belongs to (e.g. `animal_welfare`).",
                                 "example": "animal_welfare"
                               },
+                              "section_title": {
+                                "type": "string",
+                                "description": "Title of the section, translated in the language given by `lc`.\nFalls back to the `section` id when there is no translation.\n",
+                                "example": "Animal welfare"
+                              },
                               "scope": {
                                 "type": "string",
                                 "description": "Visibility scope of the panel.",
@@ -16447,6 +16525,7 @@
                                 "provider_name": "Empreinte Souffrance",
                                 "provider_website": "https://empreinte-souffrance.org/",
                                 "section": "animal_welfare",
+                                "section_title": "Animal welfare",
                                 "filters": {
                                   "categories": [
                                     "en:chicken-eggs"
@@ -17273,6 +17352,11 @@
               "description": "Machine id of the section this panel belongs to (e.g. `animal_welfare`).",
               "example": "animal_welfare"
             },
+            "section_title": {
+              "type": "string",
+              "description": "Title of the section, translated in the language given by `lc`.\nFalls back to the `section` id when there is no translation.\n",
+              "example": "Animal welfare"
+            },
             "scope": {
               "type": "string",
               "description": "Visibility scope of the panel.",
@@ -17346,6 +17430,7 @@
               "provider_name": "Empreinte Souffrance",
               "provider_website": "https://empreinte-souffrance.org/",
               "section": "animal_welfare",
+              "section_title": "Animal welfare",
               "filters": {
                 "categories": [
                   "en:chicken-eggs"

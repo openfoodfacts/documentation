@@ -729,6 +729,26 @@
         "operationId": "locations_list",
         "parameters": [
           {
+            "in": "query",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "id__in",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
             "name": "order_by",
             "required": false,
             "in": "query",
@@ -747,6 +767,20 @@
           {
             "in": "query",
             "name": "osm_address_country__like",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "osm_brand",
             "schema": {
               "type": "string"
             }
@@ -1980,7 +2014,14 @@
           },
           {
             "in": "query",
-            "name": "location__osm_name__contains",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location__osm_name__like",
             "schema": {
               "type": "string"
             }
@@ -2129,6 +2170,13 @@
           },
           {
             "in": "query",
+            "name": "product__brands_tags__contains",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "product__categories_tags__contains",
             "schema": {
               "type": "string"
@@ -2149,6 +2197,13 @@
             "description": "Multiple values may be separated by commas.",
             "explode": false,
             "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "product__labels_tags__contains",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "in": "query",
@@ -3012,7 +3067,14 @@
           },
           {
             "in": "query",
-            "name": "location__osm_name__contains",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location__osm_name__like",
             "schema": {
               "type": "string"
             }
@@ -3161,6 +3223,13 @@
           },
           {
             "in": "query",
+            "name": "product__brands_tags__contains",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "product__categories_tags__contains",
             "schema": {
               "type": "string"
@@ -3181,6 +3250,13 @@
             "description": "Multiple values may be separated by commas.",
             "explode": false,
             "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "product__labels_tags__contains",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "in": "query",
@@ -3822,7 +3898,14 @@
           },
           {
             "in": "query",
-            "name": "location__osm_name__contains",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location__osm_name__like",
             "schema": {
               "type": "string"
             }
@@ -3962,6 +4045,13 @@
           },
           {
             "in": "query",
+            "name": "product__brands_tags__contains",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "product__categories_tags__contains",
             "schema": {
               "type": "string"
@@ -3982,6 +4072,13 @@
             "description": "Multiple values may be separated by commas.",
             "explode": false,
             "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "product__labels_tags__contains",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "in": "query",
@@ -4191,6 +4288,19 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "code__in",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
           },
           {
             "in": "query",
@@ -4920,6 +5030,13 @@
               ]
             },
             "description": "* `COMMUNITY` - COMMUNITY\n* `CONSUMPTION` - CONSUMPTION"
+          },
+          {
+            "in": "query",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "in": "query",
@@ -5710,6 +5827,13 @@
           },
           {
             "in": "query",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "location__type",
             "schema": {
               "type": "string",
@@ -6318,6 +6442,13 @@
           },
           {
             "in": "query",
+            "name": "location__osm_address_country_code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "location__type",
             "schema": {
               "type": "string",
@@ -6860,6 +6991,7 @@
             "in": "query",
             "name": "status",
             "schema": {
+              "type": "integer",
               "nullable": true,
               "enum": [
                 0,
@@ -7303,10 +7435,18 @@
             "nullable": true
           },
           "image_url": {
-            "type": "string",
-            "format": "uri",
             "nullable": true,
-            "maxLength": 200
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 200
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
           },
           "metric": {
             "$ref": "#/components/schemas/MetricEnum"
@@ -7429,7 +7569,21 @@
             "items": {
               "type": "string"
             },
-            "description": "Restrict to one or multiple categories (optional)"
+            "description": "Restrict to one or multiple categories (e.g. en:breakfast-cereals) (optional)"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict to one or multiple labels (e.g. en:organic) (optional)"
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict to one or multiple brands (e.g. xx:nutella) (product prices only) (optional)"
           },
           "categories_full": {
             "type": "array",
@@ -7437,6 +7591,13 @@
               "type": "string"
             },
             "description": "Full category tags with parents, used for matching & stats (readonly)"
+          },
+          "labels_full": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Full label tags with children, used for matching (readonly)"
           },
           "example_proof_url": {
             "type": "string",
@@ -8100,10 +8261,18 @@
             "nullable": true
           },
           "website_url": {
-            "type": "string",
-            "format": "uri",
             "nullable": true,
-            "maxLength": 200
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 200
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
           },
           "tags": {
             "type": "array",
@@ -8215,9 +8384,17 @@
             ]
           },
           "website_url": {
-            "type": "string",
-            "format": "uri",
-            "nullable": true
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
           }
         },
         "required": [
@@ -8336,10 +8513,18 @@
             "nullable": true
           },
           "website_url": {
-            "type": "string",
-            "format": "uri",
             "nullable": true,
-            "maxLength": 200
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 200
+              },
+              {
+                "type": "string",
+                "maxLength": 0
+              }
+            ]
           },
           "tags": {
             "type": "array",
@@ -9524,12 +9709,11 @@
           "status": {
             "nullable": true,
             "description": "The current status of the item\n\n* `0` - deleted\n* `1` - linked_to_price",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ReceiptItemFullStatusEnum"
-              },
-              {
-                "$ref": "#/components/schemas/BlankEnum"
               },
               {
                 "$ref": "#/components/schemas/NullEnum"
@@ -10562,6 +10746,10 @@
             "nullable": true,
             "title": "Receipt's online delivery costs (user input)"
           },
+          "ready_for_llm_processing": {
+            "type": "boolean",
+            "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
+          },
           "ready_for_price_tag_validation": {
             "type": "boolean"
           },
@@ -10738,6 +10926,10 @@
             "nullable": true,
             "title": "Receipt's online delivery costs (user input)"
           },
+          "ready_for_llm_processing": {
+            "type": "boolean",
+            "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
+          },
           "ready_for_price_tag_validation": {
             "type": "boolean"
           },
@@ -10892,6 +11084,10 @@
             "exclusiveMaximum": true,
             "nullable": true,
             "title": "Receipt's online delivery costs (user input)"
+          },
+          "ready_for_llm_processing": {
+            "type": "boolean",
+            "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
           },
           "ready_for_price_tag_validation": {
             "type": "boolean"
@@ -11246,6 +11442,10 @@
           },
           "location_id": {
             "type": "integer"
+          },
+          "ready_for_llm_processing": {
+            "type": "boolean",
+            "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
           }
         },
         "required": [
@@ -11291,12 +11491,11 @@
           "status": {
             "nullable": true,
             "description": "The current status of the item\n\n* `0` - deleted\n* `1` - linked_to_price",
+            "minimum": -2147483648,
+            "maximum": 2147483647,
             "oneOf": [
               {
                 "$ref": "#/components/schemas/ReceiptItemFullStatusEnum"
-              },
-              {
-                "$ref": "#/components/schemas/BlankEnum"
               },
               {
                 "$ref": "#/components/schemas/NullEnum"
@@ -11339,6 +11538,7 @@
           0,
           1
         ],
+        "type": "integer",
         "description": "* `0` - deleted\n* `1` - linked_to_price"
       },
       "SessionFull": {

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "nutripatrol",
-    "description": "\nThe nutripatrol API is used to report and manage issues with products and images on [Open Food Facts](https://world.openfoodfacts.org/), Open Prices, Open Pet Food Facts, Open Beauty Facts.\nWe call a report a \"**flag**\" and a report will be associated with a \"**ticket**\" if it does not exist for this product or image. Otherwise it will be associated with the existing ticket.\n\n## Flags\n\nA flag containes the following main fields:\n- `barcode`: Barcode of the product, if the flag is about a product or a product image. In case of a search issue, this field is null.\n\n- `type`: Type of the issue. It can be `product`, `image` or `search`.\n- `url`: URL of the product or of the flagged image.\n- `user_id`: Open Food Facts User ID of the flagger.\n- `source`: Source of the flag. It can be a user from the mobile app, the web or a flag generated automatically by robotoff.\n- `confidence`: Confidence score of the model that generated the flag, this field should only be provided by Robotoff.\n- `image_id`: ID of the flagged image, if the ticket type is `image`.\n- `flavor`: Flavor (project) associated with the ticket.\n- `reason`: Why the content was reported, from the list `GET /reasons` serves. Which reasons make sense depends on the type of the flag -- `wrong_barcode` or `discontinued` for a product, `copyright` or `includes_personal_infos` for an image -- but the API accepts any of them for any type, because the clients differ on that point. `human` and `beauty` belong to Robotoff and are not offered to people. The field is optional.\n- `comment`: Comment provided by the user during flagging. This is a free text field.\n- `extra_data`: Structured details about the report, whose accepted keys depend on `reason`. `GET /reasons` describes the keys each reason takes.\n- `created_at`: Creation datetime of the flag, in UTC. It is stamped by the server when the flag is saved, and is not accepted in the request body.\n- `product_revision`: Revision of the Open Food Facts product when the flag was created. Open Food Facts only serves the current revision of a product, so it is captured when the flag is created, and tells a moderator which product version the flagger was looking at. It is null for a search flag, and if Open Food Facts could not be reached.\n\n## Tickets\nAutomatically created when a flag is created and no ticket exists for the product or image.\n\nA ticket containes the following main fields:\n- `barcode`: Barcode of the product, if the ticket is about a product or a product image. In case of a search issue, this field is null.\n\n- `type`: Type of the issue. It can be `product`, `image` or `search`.\n- `url`: URL of the product or of the flagged image.\n- `status`: Status of the ticket. It can be `open`, `closed-no-issue` (the flagged content was fine as it was), `closed-fixed` (the issue was corrected), or `closed` (closed without recording which of the two it was).\n- `image_id`: ID of the flagged image, if the ticket type is `image`.\n- `flavor`: Flavor (project) associated with the ticket.\n- `image_uploader` and `image_uploaded_at`: Open Food Facts User ID of the user who uploaded the flagged image, and upload date. Open Food Facts loses them once the image is deleted, so they are captured when the ticket is created, and captured again when a moderator closes it if they could not be read then. They are null if the image had already been deleted by then.\n\n## Moderation actions\n\nClosing a ticket only records what a moderator decided; acting on it means editing Open Food Facts. The `/products/{barcode}/...` endpoints do that server-side, so that a client does not have to know the Open Food Facts endpoints, which flavor a product lives on, or how each of them reports a failure:\n\n- `POST /products/{barcode}/images/delete`: move flagged images to the Open Food Facts trash.\n- `POST /products/{barcode}/images/move`: move images to another product, for an image uploaded on the wrong barcode.\n- `POST /products/{barcode}/delete`: delete a product page.\n- `POST /products/{barcode}/change_barcode`: give a product another barcode.\n- `PATCH /products/{barcode}`: edit product fields.\n- `POST /products/{barcode}/obsolete`: mark a product as no longer sold, or un-mark it.\n\nThey are all performed **on behalf of the moderator**: their Open Food Facts session cookie is forwarded, so Open Food Facts applies its own permission checks and records the edit under their name. They therefore require a session cookie, and cannot be called with the Robotoff bearer token.\n\n## Who sees what\n\nEvery endpoint requires an Open Food Facts session. Moderators see everything. Any other logged-in user follows their own reports, and only those:\n\n- `GET /flags` and `GET /flags/{flag_id}`: the flags they raised. Someone else's flag answers `404`, the same as a flag that does not exist.\n- `GET /tickets` and `GET /tickets/{ticket_id}`: the tickets one of their flags is attached to. A ticket gathers the flags of everyone who reported the same product or image, so reaching it through one's own flag does not hand over the others: `POST /flags/batch` returns, of a shared ticket, only the caller's own flag.\n- `GET /tickets/{ticket_id}/actions`: the moderation history of those tickets, so that a flagger can see what was done about their report.\n\nClosing a ticket, and everything under `/products/{barcode}/...`, stays with the moderators, as do `GET /stats` and `GET /moderator_actions/me`.\n\n",
+    "description": "\nThe nutripatrol API is used to report and manage issues with products and images on [Open Food Facts](https://world.openfoodfacts.org/), Open Prices, Open Pet Food Facts, Open Beauty Facts.\nWe call a report a \"**flag**\" and a report will be associated with a \"**ticket**\" if it does not exist for this product or image. Otherwise it will be associated with the existing ticket.\n\n## Flags\n\nA flag containes the following main fields:\n- `barcode`: Barcode of the product, if the flag is about a product or a product image. In case of a search issue, this field is null.\n\n- `type`: Type of the issue. It can be `product`, `image` or `search`.\n- `url`: URL of the product or of the flagged image.\n- `user_id`: Open Food Facts User ID of the flagger.\n- `source`: Source of the flag. It can be a user from the mobile app, the web or a flag generated automatically by robotoff.\n- `confidence`: Confidence score of the model that generated the flag, this field should only be provided by Robotoff.\n- `image_id`: ID of the flagged image, if the ticket type is `image`.\n- `flavor`: Flavor (project) associated with the ticket.\n- `reason`: Why the content was reported, from the list `GET /reasons` serves. Which reasons make sense depends on the type of the flag -- `wrong_barcode` or `discontinued` for a product, `copyright` or `includes_personal_infos` for an image -- but the API accepts any of them for any type, because the clients differ on that point. `human` and `beauty` belong to Robotoff and are not offered to people. The field is optional.\n- `comment`: Comment provided by the user during flagging. This is a free text field.\n- `extra_data`: Structured details about the report, whose accepted keys depend on `reason`. `GET /reasons` describes the keys each reason takes.\n- `created_at`: Creation datetime of the flag, in UTC. It is stamped by the server when the flag is saved, and is not accepted in the request body.\n- `product_revision`: Revision of the Open Food Facts product when the flag was created. Open Food Facts only serves the current revision of a product, so it is captured when the flag is created, and tells a moderator which product version the flagger was looking at. It is null for a search flag, and if Open Food Facts could not be reached.\n\n## Tickets\nAutomatically created when a flag is created and no ticket exists for the product or image.\n\nA ticket containes the following main fields:\n- `barcode`: Barcode of the product, if the ticket is about a product or a product image. In case of a search issue, this field is null.\n\n- `type`: Type of the issue. It can be `product`, `image` or `search`.\n- `url`: URL of the product or of the flagged image.\n- `status`: Status of the ticket. It can be `open`, `closed-no-issue` (the flagged content was fine as it was), `closed-fixed` (the issue was corrected), or `closed` (closed without recording which of the two it was).\n- `image_id`: ID of the flagged image, if the ticket type is `image`.\n- `flavor`: Flavor (project) associated with the ticket.\n- `image_uploader` and `image_uploaded_at`: Open Food Facts User ID of the user who uploaded the flagged image, and upload date. Open Food Facts loses them once the image is deleted, so they are captured when the ticket is created, and captured again when a moderator closes it if they could not be read then. They are null if the image had already been deleted by then.\n\n## Comments\n\nModerators can comment on a ticket (`POST /tickets/{ticket_id}/comments`), or comment and close it in one call (`POST /tickets/{ticket_id}/close_with_comment`). A comment is recorded as a moderator action of type `comment`, so it appears in the ticket history; closing with a comment records the comment, then the status change one millisecond later. Comments are visible to the moderators and to the users who flagged the ticket.\n\n## Moderation actions\n\nClosing a ticket only records what a moderator decided; acting on it means editing Open Food Facts. The `/products/{barcode}/...` endpoints do that server-side, so that a client does not have to know the Open Food Facts endpoints, which flavor a product lives on, or how each of them reports a failure:\n\n- `POST /products/{barcode}/images/delete`: move flagged images to the Open Food Facts trash.\n- `POST /products/{barcode}/images/move`: move images to another product, for an image uploaded on the wrong barcode.\n- `POST /products/{barcode}/delete`: delete a product page.\n- `POST /products/{barcode}/change_barcode`: give a product another barcode.\n- `PATCH /products/{barcode}`: edit product fields.\n- `POST /products/{barcode}/obsolete`: mark a product as no longer sold, or un-mark it.\n\nThey are all performed **on behalf of the moderator**: their Open Food Facts session cookie is forwarded, so Open Food Facts applies its own permission checks and records the edit under their name. They therefore require a session cookie, and cannot be called with the Robotoff bearer token.\n\n## Who sees what\n\nEvery endpoint requires an Open Food Facts session. Moderators see everything. Any other logged-in user follows their own reports, and only those:\n\n- `GET /flags` and `GET /flags/{flag_id}`: the flags they raised. Someone else's flag answers `404`, the same as a flag that does not exist.\n- `GET /tickets` and `GET /tickets/{ticket_id}`: the tickets one of their flags is attached to. A ticket gathers the flags of everyone who reported the same product or image, so reaching it through one's own flag does not hand over the others: `POST /flags/batch` returns, of a shared ticket, only the caller's own flag.\n- `GET /tickets/{ticket_id}/actions`: the moderation history of those tickets, so that a flagger can see what was done about their report.\n- `GET /tickets/{ticket_id}/comments`: the comments moderators wrote on those tickets.\n\nClosing a ticket, commenting on it, and everything under `/products/{barcode}/...`, stays with the moderators, as do `GET /stats` and `GET /moderator_actions/me`.\n\n",
     "contact": {
       "name": "The Open Food Facts team",
       "url": "https://world.openfoodfacts.org/",
@@ -425,6 +425,214 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{ticket_id}/move_product": {
+      "post": {
+        "summary": "Move Ticket Product",
+        "description": "Move the product of a ticket to another project, and close the ticket\nas fixed.\n\nThis is how a `not_a_product` report is resolved: a cosmetic reported on\nOpen Food Facts goes to Open Beauty Facts. The product is moved first, and\nthe ticket is only closed once Open Food Facts has accepted the move, so a\nfailure leaves it open.\n\nThe ticket keeps the flavor it was reported on, which is where the flags\nwere raised.",
+        "operationId": "move_ticket_product_api_v1_tickets__ticket_id__move_product_post",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ticket Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{ticket_id}/comments": {
+      "get": {
+        "summary": "Get Ticket Comments",
+        "description": "Get the comments of a ticket, oldest first.\n\nReadable by the moderators, and by the users who flagged the ticket.",
+        "operationId": "get_ticket_comments_api_v1_tickets__ticket_id__comments_get",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ticket Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 100,
+              "title": "Page Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCommentsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add Ticket Comment",
+        "description": "Comment on a ticket.\n\nThe comment is recorded as a `comment` moderator action. It is visible to\nthe moderators, and to the users who flagged the ticket.",
+        "operationId": "add_ticket_comment_api_v1_tickets__ticket_id__comments_post",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ticket Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketComment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tickets/{ticket_id}/close_with_comment": {
+      "post": {
+        "summary": "Close Ticket With Comment",
+        "description": "Comment on a ticket and close it.\n\nTwo moderator actions are recorded: the comment, then the status change\none millisecond later. If the ticket already has that status, only the\ncomment is recorded.",
+        "operationId": "close_ticket_with_comment_api_v1_tickets__ticket_id__close_with_comment_post",
+        "parameters": [
+          {
+            "name": "ticket_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ticket Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseWithCommentRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -929,6 +1137,18 @@
   },
   "components": {
     "schemas": {
+      "ActionType": {
+        "type": "string",
+        "enum": [
+          "open",
+          "closed",
+          "closed-no-issue",
+          "closed-fixed",
+          "comment"
+        ],
+        "title": "ActionType",
+        "description": "What a moderator action did.\n\nA status change is recorded under the status it set, which is why the\nfirst four values are the ticket statuses. The others record what was\ndone to a ticket without changing its status."
+      },
       "ChangeBarcodeRequest": {
         "properties": {
           "flavor": {
@@ -968,6 +1188,48 @@
           "old_barcode"
         ],
         "title": "ChangeBarcodeResponse"
+      },
+      "CloseWithCommentRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "closed-no-issue",
+              "closed-fixed"
+            ],
+            "title": "Status",
+            "description": "How the ticket is closed"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Comment",
+            "description": "Why, visible to the users who flagged the ticket too"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "comment"
+        ],
+        "title": "CloseWithCommentRequest"
+      },
+      "CommentCreate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "description": "The comment. It is visible to the moderators, and to the users who flagged the ticket."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "CommentCreate"
       },
       "Flag": {
         "properties": {
@@ -1283,6 +1545,27 @@
         "title": "Flavor",
         "description": "Flavor is used to refer to a specific Open*Facts project:\n\n- Open Food Facts\n- Open Beauty Facts\n- Open Pet Food Facts\n- Open Product Facts\n- Open Food Facts (Pro plateform)"
       },
+      "GetCommentsResponse": {
+        "properties": {
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/TicketComment"
+            },
+            "type": "array",
+            "title": "Comments"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comments",
+          "total"
+        ],
+        "title": "GetCommentsResponse"
+      },
       "GetFlagsResponse": {
         "properties": {
           "flags": {
@@ -1499,8 +1782,8 @@
             "description": "ID of the moderator action"
           },
           "action_type": {
-            "$ref": "#/components/schemas/TicketStatus",
-            "description": "The new ticket status this action set"
+            "$ref": "#/components/schemas/ActionType",
+            "description": "What the action did: the ticket status it set, or `comment`"
           },
           "user_id": {
             "type": "string",
@@ -1517,6 +1800,17 @@
             "format": "date-time",
             "title": "Created At",
             "description": "When the action was taken"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketComment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The comment, on a `comment` action"
           }
         },
         "type": "object",
@@ -1528,6 +1822,38 @@
           "created_at"
         ],
         "title": "ModeratorAction"
+      },
+      "MoveProductRequest": {
+        "properties": {
+          "flavor": {
+            "type": "string",
+            "enum": [
+              "off",
+              "obf",
+              "opff",
+              "opf"
+            ],
+            "title": "Flavor",
+            "description": "Flavor (project) to move the product to"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment",
+            "description": "Reason for the move, recorded in the product history. It is also saved as a comment on the ticket, just before it is closed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "flavor"
+        ],
+        "title": "MoveProductRequest"
       },
       "ObsoleteRequest": {
         "properties": {
@@ -1893,6 +2219,12 @@
             ],
             "title": "Image Uploaded At",
             "description": "Upload datetime of the flagged image"
+          },
+          "comment_count": {
+            "type": "integer",
+            "title": "Comment Count",
+            "description": "Number of comments moderators wrote on the ticket",
+            "default": 0
           }
         },
         "type": "object",
@@ -1903,6 +2235,51 @@
           "id"
         ],
         "title": "Ticket"
+      },
+      "TicketComment": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "ID of the comment"
+          },
+          "ticket_id": {
+            "type": "integer",
+            "title": "Ticket Id",
+            "description": "ID of the ticket it was written on"
+          },
+          "moderator_action_id": {
+            "type": "integer",
+            "title": "Moderator Action Id",
+            "description": "ID of the `comment` moderator action it was recorded with"
+          },
+          "user_id": {
+            "type": "string",
+            "title": "User Id",
+            "description": "Open Food Facts User ID of the moderator who wrote it"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The comment"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "When it was written"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ticket_id",
+          "moderator_action_id",
+          "user_id",
+          "text",
+          "created_at"
+        ],
+        "title": "TicketComment"
       },
       "TicketStatus": {
         "type": "string",

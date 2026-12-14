@@ -24,6 +24,22 @@ data returned inside product records by the [Product Opener API](/docs/Product-O
         "$ref": "#/components/schemas/Ingredient"
       }
     },
+    "fat_percent": {
+      "type": "number",
+      "description": "Fat content of the ingredient in percent, as stated in the ingredients list,\ne.g. 3.5 for \"milk (3.5% fat)\", \"Vollmilch 3,5 % Fett\" or \"lait à 3,5 % de matières grasses\".\n"
+    },
+    "fat_percent_min": {
+      "type": "number",
+      "description": "Minimum fat content of the ingredient in percent, for a range (\"82.5-85% fat\")\nor a minimum (\"min. 3.2% fat\"). Set instead of fat_percent.\n"
+    },
+    "fat_percent_max": {
+      "type": "number",
+      "description": "Maximum fat content of the ingredient in percent, for a range (\"82.5-85% fat\").\nSet instead of fat_percent.\n"
+    },
+    "fat_in_dry_matter_percent": {
+      "type": "number",
+      "description": "Fat content in dry matter of the ingredient (mostly cheeses) in percent,\ne.g. 45 for \"45% Fett i. Tr.\", \"45% de MG sur extrait sec\" or \"Gouda 48+\".\nAlso exists with _min and _max suffixes, like fat_percent.\n"
+    },
     "percent": {
       "type": "integer",
       "description": "The percentage of the ingredient."
