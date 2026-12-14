@@ -223,7 +223,7 @@ logins to another worktree's Keycloak.
 To go back to one shared MongoDB / Redis / PostgreSQL / Keycloak, put this in
 `.envrc`:
 
-```bash title="Sharing the dependencies again: `PO_SHARED_DATA=1`"
+```bash title="Sharing the dependencies again: PO_SHARED_DATA=1"
 export PO_SHARED_DATA=1
 ```
 
@@ -237,7 +237,7 @@ above. It shares Keycloak too, because both have to agree on the network name.
 to isolated dependencies, set that line to `0` in `.envrc` (or delete it) and re-run
 `make agent`:
 
-```bash title="Sharing the dependencies again: `PO_SHARED_DATA=1`"
+```bash title="Sharing the dependencies again: PO_SHARED_DATA=1"
 sed -i 's/^export PO_SHARED_DATA=1$/export PO_SHARED_DATA=0/' .envrc
 make agent
 ```
@@ -259,7 +259,7 @@ on their own in current browsers, because `*.localhost` is special-cased
 (RFC 6761). Tools that do not special-case it (`curl`, `wget`, some resolvers)
 still need an entry:
 
-```text title="`/etc/hosts` is not needed"
+```text title="/etc/hosts is not needed"
 127.0.0.1 world.w11790.openfoodfacts.localhost
 ```
 

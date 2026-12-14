@@ -187,8 +187,9 @@ jobs:
         run: |
           echo "Fixing malformed code block titles..."
           # The Fumadoc .md to .mdx transpiler add titles but without adding a language
-          # which then makes Shiki fail, so we remove the title when there isn't a language
-          find content/docs -name "*.mdx" -exec sed -i 's/^``` \+\(\w\+=.\+\)$/```text \1/' {} \;
+          # which then makes Shiki fail, so we remove the title when there isn't a language.
+          # Also strip backticks from code block titles, as CommonMark/MDX forbids backticks in fence info strings.
+          find content/docs -name "*.mdx" -exec sed -i -e 's/^``` \+\(\w\+=.\+\)$/```text \1/' -e '/^```.*title=/ { :a; s/^\(```[^`]*\)`/\1/; ta; }' {} \;
           echo "Code block titles fixed"
 
       - name: Copy documentation assets
