@@ -8,9 +8,10 @@ import {
 import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/mdx-components";
 import { DocsActions } from "@/components/DocsActions";
+import { getDocsGithubUrl } from "@/lib/docs-github-url";
 import { ReportBlogRenderer } from "@/components/ReportBlogRenderer";
 import { OpenAPIPage } from "@/components/OpenAPIPage";
-import { readFile } from "fs/promises";
+import { access, readFile } from "fs/promises";
 import { dirname, join } from "path";
 import { parse } from "yaml";
 import { createRelativeLink } from "fumadocs-ui/mdx";
@@ -404,7 +405,18 @@ export default async function Page(props: {
     <DocsPage toc={page.data.toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsActions slug={params.slug} markdownContent={markdownContent} />
+      <DocsActions
+        slug={params.slug}
+        markdownContent={markdownContent}
+        githubUrl={await getDocsGithubUrl(page.path, async (path) => {
+          try {
+            await access(join(process.cwd(), path));
+            return true;
+          } catch {
+            return false;
+          }
+        })}
+      />
       <DocsBody>
         <MDX
           components={getMDXComponents({
