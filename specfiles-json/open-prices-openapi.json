@@ -6872,41 +6872,6 @@
         }
       }
     },
-    "/api/v1/proofs/process-with-gemini": {
-      "post": {
-        "operationId": "proofs_process_with_gemini_create",
-        "tags": [
-          "proofs"
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ProofProcessWithGemini"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "CustomAuthentication": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProofFull"
-                }
-              }
-            },
-            "description": ""
-          }
-        }
-      }
-    },
     "/api/v1/proofs/upload": {
       "post": {
         "operationId": "proofs_upload_create",
@@ -7254,6 +7219,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TotalStats"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v1/stats/today": {
+      "get": {
+        "operationId": "stats_today_retrieve",
+        "description": "Live counts of the day: prices, proofs, new locations & new contributors\n(with prices), created since the start of the day.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "created__gte",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Start of the day (e.g. the caller's local midnight). Default: the start of the current UTC day. Must be within the last 25 hours. Rounded down to the quarter hour."
+          }
+        ],
+        "tags": [
+          "stats"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayStats"
                 }
               }
             },
@@ -9680,7 +9677,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -9689,7 +9687,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -9698,14 +9697,17 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -10758,7 +10760,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -10767,7 +10770,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -10776,18 +10780,21 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_llm_processing": {
             "type": "boolean",
             "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -10938,7 +10945,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -10947,7 +10955,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -10956,18 +10965,21 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_llm_processing": {
             "type": "boolean",
             "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -11097,7 +11109,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -11106,7 +11119,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -11115,18 +11129,21 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_llm_processing": {
             "type": "boolean",
             "description": "Whether the LLM models (receipt extraction & anonymization, price tag extraction) can run on the proof image (user choice)."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -11269,24 +11286,6 @@
         "type": "string",
         "description": "* `OBJECT_DETECTION` - OBJECT_DETECTION\n* `CLASSIFICATION` - CLASSIFICATION\n* `RECEIPT_EXTRACTION` - RECEIPT_EXTRACTION\n* `RECEIPT_ANONYMIZATION` - RECEIPT_ANONYMIZATION"
       },
-      "ProofProcessWithGemini": {
-        "type": "object",
-        "properties": {
-          "files": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "mode": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "files",
-          "mode"
-        ]
-      },
       "ProofTypeEnum": {
         "enum": [
           "PRICE_TAG",
@@ -11348,7 +11347,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -11357,7 +11357,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -11366,14 +11367,17 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -11441,7 +11445,8 @@
             "maximum": 2147483647,
             "minimum": 0,
             "nullable": true,
-            "title": "Receipt's number of prices (user input)"
+            "title": "Receipt's number of prices (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_price_total": {
             "type": "number",
@@ -11450,7 +11455,8 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's total amount (user input)"
+            "title": "Receipt's total amount (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "receipt_online_delivery_costs": {
             "type": "number",
@@ -11459,14 +11465,17 @@
             "minimum": 0,
             "exclusiveMaximum": true,
             "nullable": true,
-            "title": "Receipt's online delivery costs (user input)"
+            "title": "Receipt's online delivery costs (user input)",
+            "description": "Only for RECEIPT proofs."
           },
           "ready_for_price_tag_validation": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Only for PRICE_TAG proofs, and requires ready_for_llm_processing=true (the validation relies on the LLM extraction). false has no effect on other proof types, true is rejected."
           },
           "owner_consumption": {
             "type": "boolean",
-            "nullable": true
+            "nullable": true,
+            "description": "Only for consumption proofs (RECEIPT, GDPR_REQUEST). false has no effect on other proof types, true is rejected."
           },
           "owner_comment": {
             "type": "string",
@@ -11647,6 +11656,34 @@
         ],
         "type": "string",
         "description": "* `price-tag-barcode-internal` - price-tag-barcode-internal\n* `receipt-barcode-printed` - receipt-barcode-printed"
+      },
+      "TodayStats": {
+        "type": "object",
+        "properties": {
+          "created__gte": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "price_count": {
+            "type": "integer"
+          },
+          "proof_count": {
+            "type": "integer"
+          },
+          "location_with_price_count": {
+            "type": "integer"
+          },
+          "user_with_price_count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created__gte",
+          "location_with_price_count",
+          "price_count",
+          "proof_count",
+          "user_with_price_count"
+        ]
       },
       "TotalStats": {
         "type": "object",
