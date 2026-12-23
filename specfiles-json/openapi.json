@@ -5075,7 +5075,7 @@
           }
         },
         "operationId": "get-search",
-        "description": "Search request allows you to get products that match your search criteria.\n\nIt allows you create many custom APIs for your use case.\n\nIf a search query parameter has multiple values, separate them with commas (`,`).\nWhen filtering with a language-specific parameter (`fr`, `de`, `en`, etc.),\nspecify the language code in the parameter name (for example: `categories_tags_en`).\n\n**Important:** search API v2 does not support full text request (search_term),\nyou have to use [search API v1](https://wiki.openfoodfacts.org/API/Read/Search) for that.\nUpcoming [search-a-licious project](https://github.com/openfoodfacts/search-a-licious) will fix that.\n\n### Limiting results\n\nYou can limit the size of returned objects thanks to the `fields` object (see below).\n\nExample: `fields=code,product_name,brands,attribute_groups`\n\nPlease use it as much as possible to avoid overloading the servers.\n\nThe search endpoint uses pagination: see `page` and `page_size` parameters.\n\n**Beware:** `page_count` is the number of products returned in the current page, not the total number of pages.\n\n### Conditions on tags\n\nAll `_tags`` parameters accepts either:\n\n* a single value\n* or a comma-separated list of values (doing a AND)\n* or a pipe separated list of values (doing a OR)\n\nYou can exclude terms by using a \"-\" prefix.\n\nFor taxonomized entries, you might either use the tag id (recommended),\nor a known synonym (without language prefix)\n\n* `labels_tags=en:organic,en:fair-trade` find items that are fair-trade AND organic\n* `labels_tags=en:organic|en:fair-trade` find items that are fair-trade OR organic\n* `labels_tags=en:organic,en:-fair-trade` find items that are organic BUT NOT fair-trade\n\n\n### Conditions on nutriments\n\nTo get a list of nutrients:\n\nYou can either query on nutrient per 100g (`_100g` suffix)\nor per serving (`serving` suffix).\n\nYou can also add `_prepared_`\nto get the nutrients in the prepared product instead of as sold.\n\nYou can add a comparison operator and value to the parameter name\nto get products with nutrient above or below a value.\nIf you use a parameter value it exactly match it.\n\n* `energy-kj_100g<200` products where energy in kj for 100g is less than 200kj\n* `sugars_serving>10` products where sugar per serving is greater than 10g\n* `saturated-fat_100g=1` products where saturated fat per 100g is exactly 10g\n* `salt_prepared_serving<0.1` products where salt per serving for prepared product is less than 0.1g\n\n### Combining filters and pagination (examples)\n\n1. Breakfast cereals with Nutri-Score A or B, with explicit pagination:\n   `/api/v2/search?categories_tags_en=breakfast-cereals&nutrition_grades_tags=a|b&page=2&page_size=20&fields=code,product_name,nutrition_grades`\n\n2. Multiple constraints in one query (category + nutrients + sorting + compact fields):\n   `/api/v2/search?categories_tags_en=orange-juices&sugars_100g%3C8&salt_100g%3C0.2&sort_by=last_modified_t&page=1&page_size=24&fields=code,product_name,nutriments`\n\n3. Include/exclude tags together:\n   `/api/v2/search?labels_tags=en:organic,en:-fair-trade&page=1&page_size=24&fields=code,product_name,labels_tags`\n\n### Response structure at a glance\n\nA successful response contains:\n\n* `count`: total number of matching products\n* `page`: current page number\n* `page_size`: requested number of products per page\n* `page_count`: number of products actually returned in this page\n* `skip`: number of products skipped before this page\n* `products`: array of products for the current page\n\nTotal page count can be computed with:\n`Math.floor((count - 1) / page_size) + 1`\n\n### More references\n\nSee also [wiki page](https://wiki.openfoodfacts.org/Open_Food_Facts_Search_API_Version_2)\n",
+        "description": "Search request allows you to get products that match your search criteria.\n\nIt allows you create many custom APIs for your use case.\n\nIf a search query parameter has multiple values, separate them with commas (`,`).\nWhen filtering with a language-specific parameter (`fr`, `de`, `en`, etc.),\nspecify the language code in the parameter name (for example: `categories_tags_en`).\n\n**Important:** search API v2 does not support full text request (search_term),\nyou have to use [search API v1](https://wiki.openfoodfacts.org/API/Read/Search) for that.\nUpcoming [search-a-licious project](https://github.com/openfoodfacts/search-a-licious) will fix that.\n\n### Limiting results\n\nYou can limit the size of returned objects thanks to the `fields` object (see below).\n\nExample: `fields=code,product_name,brands,attribute_groups`\n\nPlease use it as much as possible to avoid overloading the servers.\n\nThe search endpoint uses pagination: see `page` and `page_size` parameters.\n\n**Beware:** `page_count` is the number of products returned in the current page, not the total number of pages.\n\n### Conditions on tags\n\nAll `_tags`` parameters accepts either:\n\n* a single value\n* or a comma-separated list of values (doing a AND)\n* or a pipe separated list of values (doing a OR)\n\nYou can exclude terms by using a \"-\" prefix.\n\nFor taxonomized entries, you might either use the tag id (recommended),\nor a known synonym (without language prefix)\n\n* `labels_tags=en:organic,en:fair-trade` find items that are fair-trade AND organic\n* `labels_tags=en:organic|en:fair-trade` find items that are fair-trade OR organic\n* `labels_tags=en:organic,en:-fair-trade` find items that are organic BUT NOT fair-trade\n\n\n### Conditions on nutriments\n\nTo get a list of nutrients:\n\nYou can query on nutrients per 100g (`_100g` suffix). Depending on the product category,\nthe value is for the product as sold or as prepared.\n\nSearching on nutrients per serving is not supported.\n\nYou can add a comparison operator and value to the parameter name\nto get products with nutrient above or below a value.\nIf you use a parameter value it exactly match it.\n\nThe operator can also be at the start of the parameter value. Use this form when the condition\nis the only parameter of the request: `/api/v2/search?sugars_100g>10` is not filtered,\n`/api/v2/search?sugars_100g=>10` is.\n\n* `energy-kj_100g=<200` products where energy in kj for 100g is less than 200kj\n* `sugars_100g>=10` products where sugars per 100g are at least 10g\n* `saturated-fat_100g=1` products where saturated fat per 100g is exactly 1g\n* `sugars_100g>10&sugars_100g<20` or `sugars_100g=>10,<20` products where sugars per 100g are between 10g and 20g\n\n### Combining filters and pagination (examples)\n\n1. Breakfast cereals with Nutri-Score A or B, with explicit pagination:\n   `/api/v2/search?categories_tags_en=breakfast-cereals&nutrition_grades_tags=a|b&page=2&page_size=20&fields=code,product_name,nutrition_grades`\n\n2. Multiple constraints in one query (category + nutrients + sorting + compact fields):\n   `/api/v2/search?categories_tags_en=orange-juices&sugars_100g%3C8&salt_100g%3C0.2&sort_by=last_modified_t&page=1&page_size=24&fields=code,product_name,nutriments`\n\n3. Include/exclude tags together:\n   `/api/v2/search?labels_tags=en:organic,en:-fair-trade&page=1&page_size=24&fields=code,product_name,labels_tags`\n\n### Response structure at a glance\n\nA successful response contains:\n\n* `count`: total number of matching products\n* `page`: current page number\n* `page_size`: requested number of products per page\n* `page_count`: number of products actually returned in this page\n* `skip`: number of products skipped before this page\n* `products`: array of products for the current page\n\nTotal page count can be computed with:\n`Math.floor((count - 1) / page_size) + 1`\n\n### More references\n\nSee also [wiki page](https://wiki.openfoodfacts.org/Open_Food_Facts_Search_API_Version_2)\n",
         "parameters": [
           {
             "style": "form",
@@ -5283,15 +5283,15 @@
             "schema": {
               "type": "object",
               "patternProperties": {
-                "(?<nutrient>\\w+)(?<prepared>_prepared)?(?<portion>100g|serving)<(?<value>\\d+)": {
+                "(?<nutrient>\\w+)_100g<(?<value>\\d+)": {
                   "type": "string",
-                  "description": "Will search for products with nutrients lower than  `value`\nper `portion` (100g or serving).\n\nIf `prepared` is \"prepared\" search in prepared product instead of \"as sold\".\n\nImportant: the parameter value is discarded and should be empty\n"
+                  "description": "Will search for products with nutrients lower than  `value`\nper 100g.\n\nImportant: the parameter value is discarded and should be empty\n"
                 }
               },
               "examples": [
                 {
                   "salt_100g_lt_2": null,
-                  "summary": "salt per 100g is lower than 2g (in product as sold)",
+                  "summary": "salt per 100g is lower than 2g",
                   "value": {
                     "salt_100g<2": 1
                   }
@@ -5306,15 +5306,15 @@
             "schema": {
               "type": "object",
               "patternProperties": {
-                "(?<nutrient>\\w+)(?<prepared>_prepared)?(?<portion>100g|serving)>(?<value>\\d+)": {
+                "(?<nutrient>\\w+)_100g>(?<value>\\d+)": {
                   "type": "string",
-                  "description": "Will search for products with nutrients more than  `value`\nper `portion` (100g or serving).\n\nIf `prepared` is \"prepared\" search in prepared product instead of \"as sold\".\n\nImportant: the parameter value is discarded and should be empty\n"
+                  "description": "Will search for products with nutrients more than  `value`\nper 100g.\n\nImportant: the parameter value is discarded and should be empty\n"
                 }
               },
               "examples": [
                 {
-                  "carbohydrates_prepared_serving_gt_10": null,
-                  "summary": "carbohydrates per serving is greater than 10g in prepared product",
+                  "salt_100g_gt_10": null,
+                  "summary": "salt per 100g is greater than 10g",
                   "value": {
                     "salt_100g>10": 1
                   }
@@ -5329,15 +5329,15 @@
             "schema": {
               "type": "object",
               "patternProperties": {
-                "(?<nutrient>\\w+)(?<prepared>_prepared)?(?<portion>100g|serving)": {
+                "(?<nutrient>\\w+)_100g": {
                   "type": "string",
-                  "description": "Will search for products with nutrients exactl  the parameter value\nper `portion` (100g or serving).\n\nIf `prepared` is \"prepared\" search in prepared product instead of \"as sold\".\n"
+                  "description": "Will search for products with nutrients exactly the parameter value\nper 100g.\n"
                 }
               },
               "examples": [
                 {
                   "fat_100g_eq_5": null,
-                  "summary": "fat per 100g is exactly equal to 5g (in product as sold)",
+                  "summary": "fat per 100g is exactly equal to 5g",
                   "value": {
                     "fat_100g": 5
                   }
