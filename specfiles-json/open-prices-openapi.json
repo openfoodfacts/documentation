@@ -547,7 +547,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Challenge"
+                  "$ref": "#/components/schemas/ChallengeFull"
                 }
               }
             },
@@ -7543,6 +7543,122 @@
         ]
       },
       "Challenge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            },
+            "readOnly": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeStatusEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "tag": {
+            "type": "string",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "icon": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict to one or multiple categories (e.g. en:breakfast-cereals) (optional)"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict to one or multiple labels (e.g. en:organic) (optional)"
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Restrict to one or multiple brands (e.g. xx:nutella) (product prices only) (optional)"
+          },
+          "example_proof_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "promo_banner_image_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "promo_banner_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "promo_banner_alt_text": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "is_published": {
+            "type": "boolean"
+          },
+          "stats": {
+            "nullable": true
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "id",
+          "locations",
+          "status",
+          "tag",
+          "updated"
+        ]
+      },
+      "ChallengeFull": {
         "type": "object",
         "properties": {
           "id": {
