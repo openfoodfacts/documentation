@@ -10965,7 +10965,8 @@
         "description": "Serializer for draft proof upload - accepts only the file and type fields.",
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "Image (JPEG, PNG, WEBP, HEIF, AVIF) or PDF (max 10 pages), its format is detected from its content. HEIF & AVIF images (ex: HEIC) and PDFs are converted to WebP."
           },
           "type": {
             "$ref": "#/components/schemas/ProofTypeEnum"
@@ -11511,7 +11512,8 @@
         "type": "object",
         "properties": {
           "file": {
-            "type": "string"
+            "type": "string",
+            "description": "Image (JPEG, PNG, WEBP, HEIF, AVIF) or PDF (max 10 pages), its format is detected from its content. HEIF & AVIF images (ex: HEIC) and PDFs are converted to WebP."
           },
           "location_osm_id": {
             "type": "integer",
