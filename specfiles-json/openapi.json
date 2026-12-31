@@ -5464,7 +5464,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Nutrient/properties/nutrients"
+                  "type": "array",
+                  "description": "Nutrients and sub-nutrients of a product, with their name and default unit.\n(e.g. saturated-fat is a sub-nutrient of fat).\n",
+                  "items": {
+                    "$ref": "#/components/schemas/Nutrient"
+                  }
                 }
               }
             }
@@ -5705,6 +5709,506 @@
           },
           "401": {
             "description": "Authentication failed"
+          }
+        }
+      }
+    },
+    "/cgi/auth.pl": {
+      "get": {
+        "summary": "Check Authentication",
+        "operationId": "get-cgi-auth.pl",
+        "description": "Check whether the request is authenticated, i.e. whether the session cookie\n(obtained from `/cgi/session.pl`, or from a POST request to `/cgi/auth.pl`) is valid.\n\nThe HTTP status code gives the answer: 200 if the user is signed in, 403 if not.\n\nBy default the response has an empty body.\nAdd the `body=1` parameter to get a JSON body with basic information about the signed-in user.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ],
+              "default": 0
+            },
+            "in": "query",
+            "name": "body",
+            "description": "Set to 1 to get a JSON body in the response. Without it, the response body is empty.\n"
+          }
+        ],
+        "security": [
+          {
+            "cookieAuth": [],
+            "userAgentAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user is signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "auth_response",
+                  "type": "object",
+                  "description": "Whether the user is signed in, and if so, basic information about them.\n\nThis body is only sent when the request has the `body=1` parameter.\n",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        0,
+                        1
+                      ],
+                      "description": "1 if the user is signed in, 0 if not."
+                    },
+                    "status_verbose": {
+                      "type": "string",
+                      "enum": [
+                        "user signed-in",
+                        "user not signed-in"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "description": "Id (username) of the signed-in user. Only sent when the user is signed in."
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "Basic information about the signed-in user. Only sent when the user is signed in.",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Display name of the user"
+                        },
+                        "moderator": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is a moderator, 0 if not"
+                        },
+                        "admin": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is an administrator, 0 if not"
+                        },
+                        "preferred_language": {
+                          "type": "string",
+                          "description": "Preferred language of the user, as a 2-letter language code. Only sent if the user set it.",
+                          "examples": [
+                            "en"
+                          ]
+                        },
+                        "country": {
+                          "type": "string",
+                          "description": "Country of the user, as a country tag. Only sent if the user set it.",
+                          "examples": [
+                            "en:united-states"
+                          ]
+                        },
+                        "cc": {
+                          "type": "string",
+                          "description": "2-letter code of the user's country, or `world` when the account's country is `en:world`. Only sent if the user set a known country.",
+                          "examples": [
+                            "us"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "moderator",
+                        "admin"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "status_verbose"
+                  ]
+                },
+                "examples": {
+                  "signed-in": {
+                    "summary": "The user is signed in (with `body=1`)",
+                    "value": {
+                      "status": 1,
+                      "status_verbose": "user signed-in",
+                      "user_id": "tests",
+                      "user": {
+                        "name": "Test",
+                        "moderator": 0,
+                        "admin": 0,
+                        "preferred_language": "en",
+                        "country": "en:united-states",
+                        "cc": "us"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "auth_response",
+                  "type": "object",
+                  "description": "Whether the user is signed in, and if so, basic information about them.\n\nThis body is only sent when the request has the `body=1` parameter.\n",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        0,
+                        1
+                      ],
+                      "description": "1 if the user is signed in, 0 if not."
+                    },
+                    "status_verbose": {
+                      "type": "string",
+                      "enum": [
+                        "user signed-in",
+                        "user not signed-in"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "description": "Id (username) of the signed-in user. Only sent when the user is signed in."
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "Basic information about the signed-in user. Only sent when the user is signed in.",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Display name of the user"
+                        },
+                        "moderator": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is a moderator, 0 if not"
+                        },
+                        "admin": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is an administrator, 0 if not"
+                        },
+                        "preferred_language": {
+                          "type": "string",
+                          "description": "Preferred language of the user, as a 2-letter language code. Only sent if the user set it.",
+                          "examples": [
+                            "en"
+                          ]
+                        },
+                        "country": {
+                          "type": "string",
+                          "description": "Country of the user, as a country tag. Only sent if the user set it.",
+                          "examples": [
+                            "en:united-states"
+                          ]
+                        },
+                        "cc": {
+                          "type": "string",
+                          "description": "2-letter code of the user's country, or `world` when the account's country is `en:world`. Only sent if the user set a known country.",
+                          "examples": [
+                            "us"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "moderator",
+                        "admin"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "status_verbose"
+                  ]
+                },
+                "examples": {
+                  "not-signed-in": {
+                    "summary": "The user is not signed in (with `body=1`)",
+                    "value": {
+                      "status": 0,
+                      "status_verbose": "user not signed-in"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Sign In and Check Authentication",
+        "operationId": "post-cgi-auth.pl",
+        "description": "Sign in with a username and password.\nIf they are correct, the response sets a session cookie for subsequent authenticated requests,\nlike `/cgi/session.pl` does.\n\nThe HTTP status code gives the answer: 200 if the user is signed in, 403 if not.\n\nBy default the response has an empty body.\nAdd the `body=1` parameter to get a JSON body with basic information about the signed-in user.\n",
+        "tags": [
+          "Authentication"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "description": "Username for login\n\nNote: you must always use the username (and not the email)\nas it is far less brittle.\n"
+                  },
+                  "password": {
+                    "type": "string",
+                    "description": "Password for login",
+                    "format": "password"
+                  },
+                  "body": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1
+                    ],
+                    "default": 0,
+                    "description": "Set to 1 to get a JSON body in the response. Without it, the response body is empty."
+                  }
+                },
+                "required": [
+                  "user_id",
+                  "password"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful login",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string",
+                  "description": "Session cookie for subsequent authenticated requests"
+                },
+                "examples": {
+                  "sessionCookie": {
+                    "value": "session=user123&testuser&user_session&abcdef1234567890; domain=.example.net; path=/; HttpOnly; SameSite=Lax"
+                  }
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "auth_response",
+                  "type": "object",
+                  "description": "Whether the user is signed in, and if so, basic information about them.\n\nThis body is only sent when the request has the `body=1` parameter.\n",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        0,
+                        1
+                      ],
+                      "description": "1 if the user is signed in, 0 if not."
+                    },
+                    "status_verbose": {
+                      "type": "string",
+                      "enum": [
+                        "user signed-in",
+                        "user not signed-in"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "description": "Id (username) of the signed-in user. Only sent when the user is signed in."
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "Basic information about the signed-in user. Only sent when the user is signed in.",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Display name of the user"
+                        },
+                        "moderator": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is a moderator, 0 if not"
+                        },
+                        "admin": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is an administrator, 0 if not"
+                        },
+                        "preferred_language": {
+                          "type": "string",
+                          "description": "Preferred language of the user, as a 2-letter language code. Only sent if the user set it.",
+                          "examples": [
+                            "en"
+                          ]
+                        },
+                        "country": {
+                          "type": "string",
+                          "description": "Country of the user, as a country tag. Only sent if the user set it.",
+                          "examples": [
+                            "en:united-states"
+                          ]
+                        },
+                        "cc": {
+                          "type": "string",
+                          "description": "2-letter code of the user's country, or `world` when the account's country is `en:world`. Only sent if the user set a known country.",
+                          "examples": [
+                            "us"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "moderator",
+                        "admin"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "status_verbose"
+                  ]
+                },
+                "examples": {
+                  "signed-in": {
+                    "summary": "The user is signed in (with `body=1`)",
+                    "value": {
+                      "status": 1,
+                      "status_verbose": "user signed-in",
+                      "user_id": "tests",
+                      "user": {
+                        "name": "Test",
+                        "moderator": 0,
+                        "admin": 0,
+                        "preferred_language": "en",
+                        "country": "en:united-states",
+                        "cc": "us"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Wrong username or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "auth_response",
+                  "type": "object",
+                  "description": "Whether the user is signed in, and if so, basic information about them.\n\nThis body is only sent when the request has the `body=1` parameter.\n",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "enum": [
+                        0,
+                        1
+                      ],
+                      "description": "1 if the user is signed in, 0 if not."
+                    },
+                    "status_verbose": {
+                      "type": "string",
+                      "enum": [
+                        "user signed-in",
+                        "user not signed-in"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string",
+                      "description": "Id (username) of the signed-in user. Only sent when the user is signed in."
+                    },
+                    "user": {
+                      "type": "object",
+                      "description": "Basic information about the signed-in user. Only sent when the user is signed in.",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "Display name of the user"
+                        },
+                        "moderator": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is a moderator, 0 if not"
+                        },
+                        "admin": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            1
+                          ],
+                          "description": "1 if the user is an administrator, 0 if not"
+                        },
+                        "preferred_language": {
+                          "type": "string",
+                          "description": "Preferred language of the user, as a 2-letter language code. Only sent if the user set it.",
+                          "examples": [
+                            "en"
+                          ]
+                        },
+                        "country": {
+                          "type": "string",
+                          "description": "Country of the user, as a country tag. Only sent if the user set it.",
+                          "examples": [
+                            "en:united-states"
+                          ]
+                        },
+                        "cc": {
+                          "type": "string",
+                          "description": "2-letter code of the user's country, or `world` when the account's country is `en:world`. Only sent if the user set a known country.",
+                          "examples": [
+                            "us"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "moderator",
+                        "admin"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "status_verbose"
+                  ]
+                },
+                "examples": {
+                  "not-signed-in": {
+                    "summary": "The user is not signed in (with `body=1`)",
+                    "value": {
+                      "status": 0,
+                      "status_verbose": "user not signed-in"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -11467,8 +11971,8 @@
                               ]
                             },
                             "carbohydrates-total": {
+                              "description": "This follows the US / Canada definition of carbohydrates which includes fiber, also known as gross carbohydrates\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                               "type": "object",
-                              "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                               "allOf": [
                                 {
                                   "type": "object",
@@ -11568,8 +12072,8 @@
                               ]
                             },
                             "carbohydrates": {
+                              "description": "This is the available carbohydrates (excluding fiber), also known as net carbohydrates\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                               "type": "object",
-                              "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                               "allOf": [
                                 {
                                   "type": "object",
@@ -12478,8 +12982,8 @@
                             }
                           },
                           "additionalProperties": {
+                            "description": "Quantity of other nutrients from the nutrients taxonomy.\n\nSee [nutrients taxonomy file](https://static.openfoodfacts.org/data/taxonomies/nutrients.json) for all nutrients in Open Food Facts.\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                             "type": "object",
-                            "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                             "allOf": [
                               {
                                 "type": "object",
@@ -19562,11 +20066,7 @@
             ]
           },
           "nutrients": {
-            "type": "array",
-            "description": "Nutrients and sub-nutrients of a product, with their name and default unit.\n(e.g. saturated-fat is a sub-nutrient of fat).\n",
-            "items": {
-              "$ref": "#/components/schemas/Nutrient"
-            }
+            "$ref": "#/paths/~1cgi~1nutrients.pl/get/responses/200/content/application~1json/schema"
           }
         }
       }
@@ -19664,6 +20164,44 @@
         },
         "in": "query",
         "name": "term"
+      },
+      "auth_body": {
+        "schema": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ],
+          "default": 0
+        },
+        "in": "query",
+        "name": "body",
+        "description": "Set to 1 to get a JSON body in the response. Without it, the response body is empty.\n"
+      }
+    },
+    "examples": {
+      "auth_signed_in": {
+        "summary": "The user is signed in (with `body=1`)",
+        "value": {
+          "status": 1,
+          "status_verbose": "user signed-in",
+          "user_id": "tests",
+          "user": {
+            "name": "Test",
+            "moderator": 0,
+            "admin": 0,
+            "preferred_language": "en",
+            "country": "en:united-states",
+            "cc": "us"
+          }
+        }
+      },
+      "auth_not_signed_in": {
+        "summary": "The user is not signed in (with `body=1`)",
+        "value": {
+          "status": 0,
+          "status_verbose": "user not signed-in"
+        }
       }
     }
   },

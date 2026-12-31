@@ -2644,7 +2644,7 @@
                                         "type": "array",
                                         "description": "This structure gives the different ingredients and some information about them,\nlike estimate on their quantity.\n",
                                         "items": {
-                                          "$ref": "#/paths/~1api~1v3~1product~1%7Bcode%7D/get/responses/200/content/application~1json/schema/allOf/1/properties/product/allOf/5/properties/ingredients/items"
+                                          "$ref": "#/paths/~1api~1v3~1product~1{code}/get/responses/200/content/application~1json/schema/allOf/1/properties/product/allOf/5/properties/ingredients/items"
                                         }
                                       },
                                       "fat_percent": {
@@ -6047,8 +6047,8 @@
                                                     ]
                                                   },
                                                   "carbohydrates-total": {
+                                                    "description": "This follows the US / Canada definition of carbohydrates which includes fiber, also known as gross carbohydrates\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                     "type": "object",
-                                                    "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                     "allOf": [
                                                       {
                                                         "type": "object",
@@ -6148,8 +6148,8 @@
                                                     ]
                                                   },
                                                   "carbohydrates": {
+                                                    "description": "This is the available carbohydrates (excluding fiber), also known as net carbohydrates\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                     "type": "object",
-                                                    "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                     "allOf": [
                                                       {
                                                         "type": "object",
@@ -7058,8 +7058,8 @@
                                                   }
                                                 },
                                                 "additionalProperties": {
+                                                  "description": "Quantity of other nutrients from the nutrients taxonomy.\n\nSee [nutrients taxonomy file](https://static.openfoodfacts.org/data/taxonomies/nutrients.json) for all nutrients in Open Food Facts.\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                   "type": "object",
-                                                  "description": "Quantity of a nutrient\n\n(per 100g, per 100ml or per serving) in a standard unit (g or ml)\n",
                                                   "allOf": [
                                                     {
                                                       "type": "object",
@@ -12393,7 +12393,7 @@
                       "type": "object",
                       "properties": {
                         "product": {
-                          "$ref": "#/paths/~1api~1v3~1product~1%7Bcode%7D/get/responses/200/content/application~1json/schema/allOf/1/properties/product"
+                          "$ref": "#/paths/~1api~1v3~1product~1{code}/get/responses/200/content/application~1json/schema/allOf/1/properties/product"
                         }
                       }
                     }

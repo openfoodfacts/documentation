@@ -45,11 +45,7 @@ data returned inside product records by the [Product Opener API](/docs/Product-O
       ]
     },
     "nutrients": {
-      "type": "array",
-      "description": "Nutrients and sub-nutrients of a product, with their name and default unit.\n(e.g. saturated-fat is a sub-nutrient of fat).\n",
-      "items": {
-        "$ref": "#/components/schemas/Nutrient"
-      }
+      "$ref": "#/paths/~1cgi~1nutrients.pl/get/responses/200/content/application~1json/schema"
     }
   }
 }
